@@ -1,0 +1,337 @@
+@import "tailwindcss";
+@import "./styles/webgl-theme.css";
+
+:root {
+  --background: #050505;
+  --foreground: #f4efe6;
+  --muted: rgba(244, 239, 230, 0.72);
+  --line: rgba(255, 255, 255, 0.08);
+  --gold: #d4af37;
+  --gold-bright: #f0d987;
+  --gold-soft: rgba(212, 175, 55, 0.18);
+  --maroon: #6c1223;
+  --maroon-soft: rgba(108, 18, 35, 0.18);
+  --panel: rgba(14, 14, 16, 0.74);
+  --panel-strong: rgba(10, 10, 12, 0.9);
+  --panel-border: rgba(255, 255, 255, 0.07);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  min-height: 100%;
+  background: radial-gradient(circle at top, rgba(212, 175, 55, 0.06), transparent 28%), #020202;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #030712;
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+  overflow-y: overlay;
+}
+
+body.page-motion-ready {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+.app-body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.015), transparent 16%, transparent 84%, rgba(212, 175, 55, 0.035)),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.012), transparent 14%, transparent 86%, rgba(255, 255, 255, 0.012));
+  opacity: 0.8;
+  z-index: 30;
+  mix-blend-mode: screen;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.deck-shell {
+  position: relative;
+  isolation: isolate;
+  background: #000;
+  overflow: clip;
+}
+
+.premium-deck > section {
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.premium-deck > section:first-of-type {
+  border-top: 0;
+}
+
+.deck-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.012), transparent 18%, transparent 82%, rgba(212, 175, 55, 0.02));
+  z-index: -2;
+  opacity: 0.35;
+}
+
+.deck-shell::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 120px 120px;
+  mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.5), transparent 82%);
+  z-index: -1;
+  opacity: 0.08;
+}
+
+.motion-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --section-progress: 0;
+  --section-travel: 0;
+  --section-tilt: 0deg;
+  transition:
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.motion-section > * {
+  position: relative;
+  z-index: 1;
+}
+
+.motion-section.is-mounted {
+  opacity: 0.9;
+  transform: translateY(22px) scale(0.985);
+}
+
+.motion-section::before {
+  content: "";
+  position: absolute;
+  inset: -12% 18% auto;
+  height: 320px;
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--section-glow, rgba(212, 175, 55, 0.1)) 0%, transparent 68%);
+  opacity: 0;
+  transform: translateY(34px) scale(0.92);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.motion-section::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(88vw, 1100px);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.28), transparent);
+  opacity: 0.58;
+  pointer-events: none;
+}
+
+.motion-section > *::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 180px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5) 55%, #000 100%);
+  opacity: 0.42;
+  z-index: 0;
+}
+
+.motion-section.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.motion-section.is-active {
+  transform: translateY(0);
+}
+
+.motion-section.is-current::after {
+  opacity: 0.95;
+}
+
+.motion-section [data-stagger] {
+  opacity: 0;
+  transform: translateY(28px);
+  filter: blur(8px);
+  transition:
+    opacity 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.92s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.82s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--stagger-index, 0) * 70ms);
+}
+
+.motion-section.is-visible::before {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.motion-section.is-active::before {
+  opacity: 1;
+  transform: translateY(0) scale(1.015);
+}
+
+.motion-section.is-active::after {
+  opacity: 0.8;
+}
+
+.motion-section.is-visible [data-stagger] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}
+
+.motion-section.is-active [data-stagger] {
+  transition-duration: 0.64s, 0.72s, 0.64s;
+}
+
+.deck-progress {
+  position: fixed;
+  right: clamp(10px, 1.4vw, 22px);
+  top: 50%;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 10px;
+  border-radius: 999px;
+  transform: translateY(-50%);
+  border: 1px solid rgba(212, 175, 55, 0.12);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015)),
+    linear-gradient(180deg, rgba(12, 12, 14, 0.82), rgba(6, 6, 8, 0.9));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 16px 44px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(18px);
+}
+
+.deck-progress::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  bottom: 18px;
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0),
+    rgba(212, 175, 55, 0.24),
+    rgba(255, 255, 255, 0)
+  );
+  pointer-events: none;
+}
+
+.deck-progress__dot {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border: 0;
+  padding: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition:
+    transform 0.28s ease,
+    background-color 0.28s ease,
+    box-shadow 0.28s ease,
+    opacity 0.28s ease;
+}
+
+.deck-progress__dot::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0);
+  transition: border-color 0.28s ease;
+}
+
+.deck-progress__dot:hover,
+.deck-progress__dot.is-active {
+  transform: scale(1.16);
+  background: linear-gradient(180deg, #f3de8a, #d4af37);
+  box-shadow:
+    0 0 16px rgba(212, 175, 55, 0.34),
+    0 0 32px rgba(108, 18, 35, 0.18);
+}
+
+.deck-progress__dot.is-active::before {
+  border-color: rgba(212, 175, 55, 0.28);
+}
+
+@media (max-width: 900px) {
+  .deck-progress {
+    right: 50%;
+    top: auto;
+    bottom: 16px;
+    flex-direction: row;
+    transform: translateX(50%);
+    padding: 10px 14px;
+  }
+
+  .deck-progress::before {
+    top: 50%;
+    bottom: auto;
+    left: 18px;
+    right: 18px;
+    width: auto;
+    height: 1px;
+    transform: translateY(-50%);
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0),
+      rgba(212, 175, 55, 0.24),
+      rgba(255, 255, 255, 0)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .motion-section,
+  .motion-section::before,
+  .motion-section [data-stagger],
+  .deck-progress__dot {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+}
